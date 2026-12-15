@@ -1,0 +1,1 @@
+App({globalData:{brand:"麦原创作工厂",drafts:[]}});
