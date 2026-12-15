@@ -1,1 +1,20 @@
-<view class="page"><view class="eyebrow">COMMUNITY GALLERY</view><view class="title">灵感作品</view><view class="muted intro">发现创意，收藏灵感，下一件作品也许就来自你。</view><view class="empty card"><view class="empty-icon">✧</view><view class="feature-title">作品社区即将开放</view><view class="muted">正式上线后，这里将展示创作者上传的绘画作品。</view><button class="primary go" bindtap="goCreate">去创作我的第一幅作品</button></view><view class="tip">创作完成后，你可以将作品分享给朋友。</view></view>
+<view class="page">
+  <view class="eyebrow">MY CREATIVE COLLECTION</view>
+  <view class="heading-row"><view><view class="title">作品集</view><view class="muted intro">每一次灵感，都值得被收藏。</view></view><view class="count">{{works.length}} 件</view></view>
+  <view wx:if="{{isEmpty}}" class="empty card">
+    <view class="empty-icon">✧</view>
+    <view class="feature-title">你的作品集还是空的</view>
+    <view class="muted">完成 AI 绘画后，作品会自动保存在这里。</view>
+    <button class="primary go" bindtap="goCreate">开始创作</button>
+  </view>
+  <view wx:else>
+    <view class="toolbar"><view class="muted">最近创作</view><view class="clear" bindtap="clearWorks">清空记录</view></view>
+    <view class="works-grid">
+      <view class="work-card card" wx:for="{{works}}" wx:key="id">
+        <image class="work-image" src="{{item.imageUrl}}" mode="aspectFill" data-url="{{item.imageUrl}}" bindtap="preview"/>
+        <view class="work-info"><view class="work-prompt">{{item.prompt}}</view><view class="work-meta">{{item.style}} · {{item.ratio}}</view><view class="work-bottom"><text class="work-date">{{item.date}}</text><text class="remove" data-id="{{item.id}}" catchtap="removeWork">删除</text></view></view>
+      </view>
+    </view>
+  </view>
+  <view class="tip">目前作品记录保存在当前设备，清除小程序数据后可能无法恢复。</view>
+</view>
