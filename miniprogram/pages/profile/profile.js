@@ -1,0 +1,1 @@
+Page({goCreate(){wx.switchTab({url:"/pages/create/create"})},showBrief(){const brief=wx.getStorageSync("lastCreativeBrief");wx.showModal({title:"最近创作描述",content:brief||"还没有创作记录，快去开启第一次创作吧。",showCancel:false})}});
