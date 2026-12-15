@@ -34,6 +34,10 @@ Page({
       if (!payload.ok || !payload.imageUrl) throw new Error(payload.message || "生成服务暂不可用");
       this.setData({imageUrl:payload.imageUrl});
       wx.setStorageSync("lastGeneratedImage",payload.imageUrl);
+      const works=wx.getStorageSync("creativeWorks")||[];
+      const now=new Date();
+      works.unshift({id:String(Date.now()),imageUrl:payload.imageUrl,prompt,style:this.data.activeStyle,ratio:this.data.activeRatio,date:now.toLocaleString()});
+      wx.setStorageSync("creativeWorks",works.slice(0,50));
       wx.showToast({title:"图片生成成功",icon:"success"});
     } catch (err) {
       this.setData({result:brief});
