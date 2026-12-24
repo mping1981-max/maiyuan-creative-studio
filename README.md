@@ -1,22 +1,47 @@
-# 麦原创作工厂 · Maiyuan Creative Studio
+# 麦原创作工厂 AI · Maiyuan Creative Studio
 
-深色科技风 AI 图片与视频创作平台首版前端原型。
+Windows 本地 AI 图片与图片转视频工作台，使用 ComfyUI 作为生成引擎。
 
-## 本地运行
+## 功能
+- 中文深色创作工作台
+- 检测本地 ComfyUI 是否在线
+- 导入 ComfyUI 导出的 API 格式工作流 JSON
+- 将提示词写入指定节点并提交到 ComfyUI
+- 上传图片到 ComfyUI input 目录，供图片转视频工作流使用
+- 显示 ComfyUI 任务编号
 
+## 环境
+- Windows 10
+- Node.js 20 LTS（建议）
+- ComfyUI 本地运行，默认地址 http://127.0.0.1:8188
+- 图片/视频模型需要按所用工作流另行下载
+
+## 启动网站
 ```bash
 npm install
 npm run dev
 ```
+浏览器打开 http://localhost:3000
 
-打开 http://localhost:3000
+## ComfyUI 地址
+默认连接 `http://127.0.0.1:8188`。如需修改，复制 `.env.example` 为 `.env.local`，设置：
 
-## 当前版本
-- 响应式创作工作台
-- 图片 / 视频创作模式切换
-- 提示词输入与比例、风格选择
-- 本地演示生成状态（未连接真实 AI 服务）
-- 示例作品画廊
+```env
+COMFYUI_URL=http://127.0.0.1:8188
+```
 
-## 后续接入
-真实图片/视频模型 API、账号系统、云端作品存储、计费与任务队列。
+修改环境变量后重启 Next.js。
+
+## 工作流使用
+1. 在 ComfyUI 中搭建并测试图片生成或图片转视频工作流。
+2. 使用 ComfyUI 的 **Save (API Format)** / API 格式导出 JSON。普通工作流 JSON 不一定能直接用于 API。
+3. 在本软件导入该 JSON。
+4. 填写提示词节点 ID 和字段名（常见字段为 `text`，以实际工作流为准）。
+5. 图片转视频时，选择图片，并填写 Load Image 节点 ID 与图片字段名（常见字段为 `image`）。
+6. 点击提交任务。任务结果与运行日志仍可在 ComfyUI 页面查看。
+
+## 注意
+- 这是本地工作流控制台，不内置或自动下载模型。
+- 不同 ComfyUI 工作流的节点结构不同，需要填写正确节点 ID/字段名。
+- 视频生成通常比图片生成更占显存；能否运行取决于显卡、显存、内存和所选模型。
+- 默认仅适用于本机服务，不建议直接暴露 ComfyUI 端口到公网。
