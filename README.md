@@ -1,64 +1,45 @@
 # 麦原创作工厂 AI · Maiyuan Creative Studio
 
-Windows 本地 AI 图片与图片转视频工作台，使用 ComfyUI 作为生成引擎。
+一个无需安装 ComfyUI、无需本地 AI 显卡的轻量创作工作台。第一版采用“本地提示词与作品管理 + 免费在线 AI 平台”的方式。
 
-## 当前版本功能
+## 当前版本
 - 中文深色创作工作台
-- 检测本地 ComfyUI 是否在线
-- 导入 ComfyUI 导出的 API 格式工作流 JSON
-- 将提示词写入指定节点并提交到 ComfyUI
-- 上传图片到 ComfyUI input 目录，供图片转视频工作流使用
-- 显示 ComfyUI 任务编号
-
-## 你的电脑建议配置方式
-当前目标电脑为 Windows 10、Intel Core i9-9900K、32GB 内存、AMD Radeon R9 Fury（4GB HBM）。
-
-R9 Fury 属于较老的 AMD 显卡架构，不在 ComfyUI 当前 Windows ROCm 支持架构清单内。请不要安装 NVIDIA CUDA/CU126 包，也不要把当前 Windows ROCm 包当作 R9 Fury 的可靠 GPU 加速方案。
-
-第一阶段建议使用 ComfyUI CPU 模式先验证工作流程。i9-9900K 和 32GB 内存可以运行工作台与基础 CPU 推理，但图片生成会比较慢；本地图片转视频不建议作为第一阶段目标。
-
-## 环境
-- Windows 10
-- Node.js 20 LTS（建议）
-- ComfyUI 本地运行，默认地址 http://127.0.0.1:8188
-- 图片/视频模型需要按所用工作流另行下载
+- AI 图片生成平台入口：Bing Image Creator、Adobe Firefly
+- 图片转视频平台入口：Krea、Adobe Firefly、Google Flow
+- 提示词编辑与一键复制
+- 选择图片作为图片转视频素材（需要在第三方平台再次上传）
+- 图片/视频导入本地作品库，使用浏览器 IndexedDB 保存在当前电脑的浏览器中
+- 不需要 ComfyUI、Python、CUDA 或本地模型
 
 ## 启动网站
-在项目目录打开终端：
+需要 Node.js 20 LTS 或兼容版本。在项目目录运行：
 ```bash
 npm install
 npm run dev
 ```
-浏览器打开 http://localhost:3000
+浏览器打开 http://localhost:3000。
 
-## 安装并启动 ComfyUI（CPU 模式）
-1. 打开 ComfyUI 官方安装说明：https://docs.comfy.org/installation/comfyui_portable_windows
-2. 下载官方 Windows AMD Portable 包，并解压到本仓库项目根目录内（与 `启动ComfyUI-CPU.bat` 同级），文件夹命名为 `ComfyUI_windows_portable_amd`。
-3. 确认文件夹内存在 `python_embeded\python.exe` 和 `ComfyUI\main.py`。
-4. 双击本仓库根目录的 `启动ComfyUI-CPU.bat`。
-5. 命令窗口显示 `http://127.0.0.1:8188` 后，浏览器打开该地址检查 ComfyUI。
-6. 保持 ComfyUI 命令窗口运行，再打开麦原创作工厂网站。
+## 使用方法
+1. 进入“AI 图片生成”或“图片转视频”。
+2. 编辑提示词并点击“复制提示词”。
+3. 打开一个在线平台，登录其免费账号，粘贴提示词并生成。
+4. 图片转视频时，需要在第三方平台页面上传原始图片。
+5. 下载生成结果，进入“本地作品库”导入图片或视频。
 
-官方文档说明 AMD Portable 包也可通过 `--cpu` 参数在 CPU 模式运行。CPU 推理速度较慢，建议先用较小的 Stable Diffusion 1.5 工作流和低分辨率测试。
+## 免费额度说明
+- 第三方平台的免费额度、登录要求、地区可用性、排队时间和水印政策可能变化，以平台官网为准。
+- 本软件不承诺无限量免费生成，也不会自动扣费或自动订阅。
+- 第一版不调用付费 API，不要求用户填写 API 密钥。
+- 免费额度耗尽时，可以等待平台重置或选择其他平台。
 
-## ComfyUI 地址
-默认连接 `http://127.0.0.1:8188`。如需修改，复制 `.env.example` 为 `.env.local`，设置：
-```env
-COMFYUI_URL=http://127.0.0.1:8188
-```
-修改环境变量后重启 Next.js。
+## 本地作品隐私
+导入的文件保存在当前浏览器的 IndexedDB 中，不会自动上传到麦原创作工厂服务器。清除浏览器网站数据可能导致本地作品记录被删除，请自行备份原始文件。
 
-## 工作流使用
-1. 在 ComfyUI 中搭建并测试图片生成工作流。
-2. 使用 ComfyUI 的 **Save (API Format)** / API 格式导出 JSON。普通工作流 JSON 不一定能直接用于 API。
-3. 在本软件导入该 JSON。
-4. 填写提示词节点 ID 和字段名（常见字段为 `text`，以实际工作流为准）。
-5. 图片转视频时，选择图片，并填写 Load Image 节点 ID 与图片字段名（常见字段为 `image`）。
-6. 点击提交任务。当前版本显示任务编号；生成结果与运行日志仍可在 ComfyUI 页面查看。
+## 官方平台
+- Bing Image Creator: https://www.bing.com/images/create/
+- Adobe Firefly: https://firefly.adobe.com/
+- Krea: https://www.krea.ai/
+- Google Flow: https://flow.google/
 
-## 注意
-- 这是本地工作流控制台，不内置或自动下载模型。
-- 不同 ComfyUI 工作流的节点结构不同，需要填写正确节点 ID/字段名。
-- 当前版本尚未自动回传生成结果到工作台。
-- 视频生成通常比图片生成更占显存；对这台电脑建议先使用远程 GPU 或云端视频引擎。
-- 默认仅适用于本机服务，不建议直接暴露 ComfyUI 端口到公网。
+## 版本边界
+当前版本是创作入口与本地作品管理器。生成任务在第三方平台完成；本软件不会在后台自动控制这些网站，也不会自动抓取平台生成结果。后续若某个平台提供稳定、合规的免费 API，再考虑集成到软件内部。
