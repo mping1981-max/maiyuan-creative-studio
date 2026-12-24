@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./comfyui.css";
 
 export const metadata: Metadata = {
   title: "麦原创作工厂 · Maiyuan Creative Studio",
