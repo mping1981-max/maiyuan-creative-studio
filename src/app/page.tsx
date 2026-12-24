@@ -57,6 +57,7 @@ export default function Home() {
   const [videoDuration, setVideoDuration] = useState("5");
   const [videoRatio, setVideoRatio] = useState("16:9");
   const [motionStyle, setMotionStyle] = useState("镜头缓慢向前推进，主体自然运动，背景细节轻微变化，动作连贯真实，电影级镜头语言");
+  useEffect(() => { setAccountId(sessionStorage.getItem("my_cf_account") || ""); setApiToken(sessionStorage.getItem("my_cf_token") || ""); }, []);
   useEffect(() => {
     readAssets().then(rows => { setAssets(rows); const next: Record<string,string> = {}; rows.forEach(row => { next[row.id] = URL.createObjectURL(row.blob); }); setUrls(next); }).catch(() => setNotice("无法读取本地作品库，请检查浏览器存储权限。"));
   }, []);
@@ -141,6 +142,24 @@ export default function Home() {
             <label className="field-label">{mode === "image" ? "描述你想生成的画面" : "描述你希望图片如何运动"}</label>
             <textarea className="prompt-box" value={prompt} onChange={e => setPrompt(e.target.value)} placeholder={mode === "image" ? "例如：电影级写实风格的东方山水村落，清晨薄雾，暖色阳光，层次丰富，精细细节，16:9……" : "例如：镜头缓慢向前推进，树叶轻轻摆动，云雾缓慢流动，光影自然变化，电影级运镜……"}/>
             <div className="prompt-actions"><span><WandSparkles size={14}/>建议使用具体的主体、环境、光线和镜头描述</span><button onClick={copyPrompt}><Copy size={14}/>{copied ? "已复制" : "复制提示词"}</button></div>
+            {mode === "image" && <div className="image-generation">
+              <div className="cloud-settings-head"><b>站内 AI 图片生成</b><button onClick={() => setShowCloudSettings(v => !v)}>{showCloudSettings ? "收起服务设置" : "配置免费云端服务"}</button></div>
+              {showCloudSettings && <div className="cloud-settings">
+                <p>使用 Cloudflare Workers AI 的 FLUX.1 schnell 模型。需要免费的 Cloudflare 账号及 Workers AI API Token。密钥只保存在当前浏览器会话，并通过本机服务端安全转发。</p>
+                <label>Cloudflare Account ID<input value={accountId} onChange={e => setAccountId(e.target.value)} placeholder="粘贴 Account ID"/></label>
+                <label>Workers AI API Token<input type="password" value={apiToken} onChange={e => setApiToken(e.target.value)} placeholder="粘贴 API Token"/></label>
+                <div className="cloud-settings-actions"><a href="https://dash.cloudflare.com/" target="_blank" rel="noreferrer">打开 Cloudflare 控制台 <ExternalLink size={13}/></a><button onClick={saveCloudSettings}>保存本次会话配置</button></div>
+              </div>}
+              <button className="generate-button" onClick={generateImage} disabled={generating}>{generating ? "正在连接云端生成…" : "✨ 站内生成图片"}</button>
+              {generatedImage && <div className="generated-result"><img src={generatedImage} alt="AI 生成结果"/><span>已自动保存到本地作品库</span></div>}
+              <p className="quota-note">免费额度以 Cloudflare 账户实际显示为准；额度用尽时请求会失败，不会自动升级付费。</p>
+            </div>}
+            {mode === "video" && <div className="video-options">
+              <label>视频时长<select value={videoDuration} onChange={e => setVideoDuration(e.target.value)}><option value="5">约 5 秒</option><option value="8">约 8 秒</option><option value="10">约 10 秒</option></select></label>
+              <label>画面比例<select value={videoRatio} onChange={e => setVideoRatio(e.target.value)}><option>16:9</option><option>9:16</option><option>1:1</option></select></label>
+              <label>运镜预设<select value={motionStyle} onChange={e => setMotionStyle(e.target.value)}><option value="镜头缓慢向前推进，主体自然运动，背景细节轻微变化，动作连贯真实，电影级镜头语言">电影推进</option><option value="镜头平稳向左横移，主体保持清晰，背景产生自然视差，动作柔和">平稳横移</option><option value="镜头缓慢环绕主体，保持主体比例与外观一致，光影自然变化">环绕主体</option><option value="固定镜头，人物和环境只有细微自然动作，避免画面抖动和形变">固定镜头微动</option></select></label>
+              <button onClick={addMotionPreset}>应用运镜描述</button>
+            </div>}
             <div className="notice"><Info size={15}/>{notice}</div>
           </section>
           <section className="providers-section"><div className="section-title"><div><small>FREE ONLINE TOOLS</small><h2>{mode === "image" ? "选择图片生成平台" : "选择图片转视频平台"}</h2></div><span>第三方平台 · 免费额度以官网为准</span></div>
