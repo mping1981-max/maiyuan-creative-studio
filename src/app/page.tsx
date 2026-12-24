@@ -49,6 +49,14 @@ export default function Home() {
   const [notice, setNotice] = useState("欢迎使用麦原创作工厂。选择创作类型，开始你的 AI 创作。");
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [accountId, setAccountId] = useState("");
+  const [apiToken, setApiToken] = useState("");
+  const [showCloudSettings, setShowCloudSettings] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [generatedImage, setGeneratedImage] = useState("");
+  const [videoDuration, setVideoDuration] = useState("5");
+  const [videoRatio, setVideoRatio] = useState("16:9");
+  const [motionStyle, setMotionStyle] = useState("镜头缓慢向前推进，主体自然运动，背景细节轻微变化，动作连贯真实，电影级镜头语言");
   useEffect(() => {
     readAssets().then(rows => { setAssets(rows); const next: Record<string,string> = {}; rows.forEach(row => { next[row.id] = URL.createObjectURL(row.blob); }); setUrls(next); }).catch(() => setNotice("无法读取本地作品库，请检查浏览器存储权限。"));
   }, []);
@@ -58,6 +66,36 @@ export default function Home() {
     if (!file.type.startsWith("image/")) { setNotice("请选择 JPG、PNG 或 WebP 图片。"); return; }
     setImage(file); setImageUrl(URL.createObjectURL(file));
     setNotice("图片已选好。打开视频平台后，请在平台页面再次上传这张图片。");
+  }
+  function saveCloudSettings() {
+    if (!accountId.trim() || !apiToken.trim()) { setNotice("请填写 Cloudflare Account ID 和 API Token。"); return; }
+    sessionStorage.setItem("my_cf_account", accountId.trim());
+    sessionStorage.setItem("my_cf_token", apiToken.trim());
+    setNotice("云端图片服务配置已保存在当前浏览器会话中；关闭浏览器后需要重新填写。");
+    setShowCloudSettings(false);
+  }
+  async function generateImage() {
+    if (!prompt.trim()) { setNotice("请先填写图片描述。"); return; }
+    if (!accountId.trim() || !apiToken.trim()) { setShowCloudSettings(true); setNotice("先配置 Cloudflare Workers AI 的 Account ID 和 API Token。"); return; }
+    setGenerating(true); setGeneratedImage("");
+    try {
+      const response = await fetch("/api/generate-image", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accountId: accountId.trim(), apiToken: apiToken.trim(), prompt: prompt.trim() }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "图片生成失败，请检查配置或额度。");
+      setGeneratedImage(data.image);
+      const blob = await (await fetch(data.image)).blob();
+      const file = new File([blob], `maiyuan-${Date.now()}.jpg`, { type: "image/jpeg" });
+      await saveAsset(file);
+      const rows = await readAssets(); setAssets(rows);
+      const next: Record<string,string> = {}; rows.forEach(row => { next[row.id] = URL.createObjectURL(row.blob); });
+      setUrls(old => { Object.values(old).forEach(url => URL.revokeObjectURL(url)); return next; });
+      setNotice("图片已生成，并自动保存到本地作品库。");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "生成失败，请稍后重试。");
+    } finally { setGenerating(false); }
+  }
+  function addMotionPreset() {
+    setPrompt(old => old.trim() ? old + "；" + motionStyle + `；时长约${videoDuration}秒，画幅${videoRatio}` : motionStyle + `；时长约${videoDuration}秒，画幅${videoRatio}`);
   }
   async function copyPrompt() {
     if (!prompt.trim()) { setNotice("请先填写创作描述。"); return; }
@@ -107,7 +145,7 @@ export default function Home() {
           </section>
           <section className="providers-section"><div className="section-title"><div><small>FREE ONLINE TOOLS</small><h2>{mode === "image" ? "选择图片生成平台" : "选择图片转视频平台"}</h2></div><span>第三方平台 · 免费额度以官网为准</span></div>
             <div className="provider-grid">{providers.map((provider, index) => <article className="provider-card" key={provider.name}><div className="provider-top"><span className="provider-icon">{mode === "image" ? <ImagePlus size={19}/> : <Film size={19}/>}</span><span className={index === 0 ? "recommend" : "provider-tag"}>{provider.tag}</span></div><h3>{provider.name}</h3><p>{provider.detail}</p><a href={provider.url} target="_blank" rel="noreferrer">打开平台 <ExternalLink size={14}/></a></article>)}</div>
-            <div className="howto"><b>使用方法</b><ol><li>先点击“复制提示词”。</li><li>打开上方任意生成平台，登录免费账号。</li><li>将提示词粘贴到平台；视频模式还要上传原始图片。</li><li>生成完成后下载文件，再到“本地作品库”导入保存。</li></ol></div>
+            <div className="howto"><b>使用方法</b><ol>{mode === "image" ? <><li>在“配置免费云端服务”中填写 Cloudflare Account ID 和 API Token。</li><li>输入画面描述，点击“站内生成图片”。</li><li>生成结果会自动保存到本地作品库，也可下载后备份。</li></> : <><li>选择图片并填写动态描述，设置时长、画幅和运镜预设。</li><li>点击“复制提示词”，打开 Krea 或 Adobe Firefly 等平台。</li><li>在第三方平台上传图片并生成视频，下载后导入本地作品库。</li></>}</ol></div>
           </section>
         </> : <section className="library-section"><div className="section-title"><div><small>MY CREATIONS</small><h2>本地作品库</h2><p>作品保存在当前浏览器的本机存储中。</p></div><label className="upload-button"><Upload size={16}/>{saving ? "正在保存…" : "导入图片 / 视频"}<input type="file" accept="image/*,video/*" disabled={saving} onChange={e => importAsset(e.target.files?.[0])}/></label></div>
           {assets.length ? <div className="asset-grid">{assets.map(asset => <article className="asset-card" key={asset.id}>{asset.type.startsWith("video/") ? <video src={urls[asset.id]} controls/> : <img src={urls[asset.id]} alt={asset.name}/>}<div className="asset-info"><div><b title={asset.name}>{asset.name}</b><small>{new Date(asset.createdAt).toLocaleString()}</small></div><a href={urls[asset.id]} download={asset.name} title="下载"><Download size={16}/></a><button onClick={() => deleteAsset(asset.id)} title="删除"><Trash2 size={16}/></button></div></article>)}</div> : <div className="empty-library"><FolderOpen size={34}/><b>作品库还是空的</b><p>从 AI 平台下载生成结果，再点击“导入图片 / 视频”保存到本机。</p><label className="upload-button"><Upload size={16}/>导入第一件作品<input type="file" accept="image/*,video/*" onChange={e => importAsset(e.target.files?.[0])}/></label></div>}
