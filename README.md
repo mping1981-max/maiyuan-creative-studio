@@ -4,9 +4,9 @@
 
 ## 当前版本
 - 中文深色创作工作台
-- AI 图片生成平台入口：Bing Image Creator、Adobe Firefly
+- 站内 AI 图片生成：Cloudflare Workers AI + FLUX.1 schnell（用户自备免费账户和 API Token）\n- AI 图片生成备用入口：Bing Image Creator、Adobe Firefly
 - 图片转视频平台入口：Krea、Adobe Firefly、Google Flow
-- 提示词编辑与一键复制
+- 提示词编辑与一键复制\n- 图片生成结果自动保存到浏览器作品库\n- 图片转视频工作流：原图预览、时长/比例/运镜预设、提示词生成；实际视频渲染仍由第三方平台完成
 - 选择图片作为图片转视频素材（需要在第三方平台再次上传）
 - 图片/视频导入本地作品库，使用浏览器 IndexedDB 保存在当前电脑的浏览器中
 - 不需要 ComfyUI、Python、CUDA 或本地模型
