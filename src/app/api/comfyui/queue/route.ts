@@ -6,6 +6,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const graph = structuredClone(body.workflow || {});
     if (!Object.keys(graph).length) return NextResponse.json({ error: "工作流为空" }, { status: 400 });
+    if (!body.promptNode) return NextResponse.json({ error: "请填写提示词节点 ID" }, { status: 400 });
     if (body.promptNode) {
       const node = graph[String(body.promptNode)];
       if (!node?.inputs) return NextResponse.json({ error: "找不到提示词节点，请检查节点 ID" }, { status: 400 });
