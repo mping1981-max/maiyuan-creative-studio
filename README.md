@@ -33,7 +33,7 @@ npm run dev
 
 ## 安装并启动 ComfyUI（CPU 模式）
 1. 打开 ComfyUI 官方安装说明：https://docs.comfy.org/installation/comfyui_portable_windows
-2. 下载官方 Windows AMD Portable 包，并解压到项目根目录旁边，文件夹命名为 `ComfyUI_windows_portable_amd`。
+2. 下载官方 Windows AMD Portable 包，并解压到本仓库项目根目录内（与 `启动ComfyUI-CPU.bat` 同级），文件夹命名为 `ComfyUI_windows_portable_amd`。
 3. 确认文件夹内存在 `python_embeded\python.exe` 和 `ComfyUI\main.py`。
 4. 双击本仓库根目录的 `启动ComfyUI-CPU.bat`。
 5. 命令窗口显示 `http://127.0.0.1:8188` 后，浏览器打开该地址检查 ComfyUI。
